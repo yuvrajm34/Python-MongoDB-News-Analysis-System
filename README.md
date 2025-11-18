@@ -3,6 +3,6 @@
 Group member names and ccids (2-3 members)  
   yminhas1, Ricky Minhas  
   kjim, Kiyoshi Jim
-  ccid3, name2  
+  mrchin, Matthew Chin
 
 # Names of anyone you have collaborated with (as much as it is allowed within the course policy) or a line saying that you did not collaborate with anyone else.  
