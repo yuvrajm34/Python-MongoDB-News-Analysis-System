@@ -43,11 +43,18 @@ class Screen:
             print_str += "\n[" + o.detectChar + "]: " + o.display
         return print_str
     
+    def _get_header_str(self):
+        pass
+    
     '''
     Do user actions
     '''
     def user_actions(self):
-        return self
+        print("=============================================================================")
+        print(self._get_header_str() + "\n" + self._get_options_str() + "\n")
+        self.user_input = input("Enter input: ")
+        while not self._is_valid_input():
+            self.user_input = input("Invalid input, enter valid input: ")
     
     '''
     Return True if the user input is valid, otherwise return False
@@ -117,5 +124,8 @@ class Screen:
                     row_str = row_str + "|"
             print(row_str)
     
-        
+class MainMenuScreen(Screen):
+    
+    def _get_header_str(self):
+        return "Main menu, enter an option below."
         
