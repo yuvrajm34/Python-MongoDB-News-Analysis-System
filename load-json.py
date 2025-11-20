@@ -1,6 +1,7 @@
 import sys
 import json
 import pymongo
+import time
 
 """
 extractDocuments Method
@@ -38,6 +39,7 @@ def extractDocuments(filename):
 
 def main():
     
+    startTime = time.time()
     # Command line input allocation.
     filename = sys.argv[1]
     mongoPort = sys.argv[2]
@@ -49,8 +51,8 @@ def main():
 
     print("===================================================================")
     print("Starting Extraction...")
-    print("JSON Filename: " + filename)
-    print("Port Found: " + mongoPort)
+    print(f"JSON Filename: {filename}")
+    print(f"Port Found: {str(mongoPort)}")
     print("\n...Extracting...\n")
     client = pymongo.MongoClient('localhost', int(mongoPort))
     
@@ -74,8 +76,9 @@ def main():
         batchCount += 1
         documentCount += len(batch)
     
-    print("Extracted data in " + str(batchCount) + " batches.")
-    print("Documents inserted into collection: " + str(documentCount))
+    print(f"\nExtraction complete, operation completed in {time.time() - startTime:.4f} seconds")
+    print(f"Extracted data in {str(batchCount)} batches.")
+    print(f"Documents inserted into collection: {str(documentCount)}")
     print("===================================================================")
 
 if __name__ == "__main__":
