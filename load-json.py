@@ -42,6 +42,11 @@ def main():
     filename = sys.argv[1]
     mongoPort = sys.argv[2]
 
+    try: mongoPort = int(sys.argv[2])
+    except: 
+        print("Invalid port value. Port must be an integer value.")
+        return
+
     print("===================================================================")
     print("Starting Extraction...")
     print("JSON Filename: " + filename)
