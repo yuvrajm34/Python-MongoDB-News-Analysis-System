@@ -13,7 +13,7 @@ def build_main_menu(db):
         scr.Screen.Option("See article differences between news and blogs", "2", None),
         scr.Screen.Option("See top 5 news sources in 2015", "3", None),
         scr.Screen.Option("See 5 most recent articles by sources", "4", None),
-        scr.Screen.Option("Quit", "q", None),
+        scr.Screen.Option("Exit program", "q", None),
     ])
 
     return main_menu

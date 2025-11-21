@@ -1,5 +1,5 @@
 import frontend.screen as scr
-from common_words_query import most_common_words_by_media_type
+from phase2_backend.common_words_query import most_common_words_by_media_type
 
 
 class CommonWordsScreen(scr.Screen):
