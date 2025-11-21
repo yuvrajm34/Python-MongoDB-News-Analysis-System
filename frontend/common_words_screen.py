@@ -16,7 +16,6 @@ class CommonWordsScreen(scr.Screen):
         self.next_screen = self.main_menu_screen
 
     def user_actions(self):
-        print("=============================================================================")
         print(self._get_header_str())
         media_type = input("Enter media type (news/blog) or press Enter to return: ").strip()
 

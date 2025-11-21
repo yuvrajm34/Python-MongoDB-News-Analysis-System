@@ -47,10 +47,15 @@ class Screen:
         pass
     
     '''
+    Prints the separator between screens
+    '''
+    def print_separator(self):
+        print("=============================================================================")
+    
+    '''
     Do user actions
     '''
     def user_actions(self):
-        print("=============================================================================")
         print(self._get_header_str() + "\n" + self._get_options_str() + "\n")
         self.user_input = input("Enter input: ")
         while not self._is_valid_input():

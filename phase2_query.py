@@ -41,22 +41,15 @@ def main():
     curr_screen: scr.Screen = main_menu
     prev_screen: scr.Screen | None = None
 
+    # Please do NOT modify
     while curr_screen is not None:
         if prev_screen != curr_screen:
             curr_screen.setup()
+            curr_screen.print_separator()
         curr_screen.user_actions()
         
-
         prev_screen = curr_screen
         next_screen = curr_screen.get_next_screen()
-        if next_screen is None:
-            if curr_screen.user_input.lower() == "q":
-                break
-
-            print("\nThat option is not available yet. Returning to the main menu...\n")
-            curr_screen = main_menu
-            continue
-
         curr_screen = next_screen
 
     client.close()
