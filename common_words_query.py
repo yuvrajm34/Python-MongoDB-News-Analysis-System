@@ -1,8 +1,3 @@
-"""Query helpers for finding most common words by media type.
-
-The query can be validated against the provided chunk_1.json sample data.
-"""
-
 from collections import Counter
 from typing import Dict, List
 
@@ -18,9 +13,6 @@ def most_common_words_by_media_type(db, media_type: str) -> List[Dict[str, int]]
         A list of dictionaries with keys "word" and "count", sorted by
         descending frequency and then alphabetically. Includes any words tied
         at the fifth position.
-
-    Raises:
-        ValueError: If the supplied media type is not "news" or "blog".
     """
 
     media_type_normalized = media_type.strip().lower()
@@ -37,8 +29,6 @@ def most_common_words_by_media_type(db, media_type: str) -> List[Dict[str, int]]
     for doc in cursor:
         content = doc.get("content", "")
 
-        # Tokenize without regex or helper functions: replace non-alpha characters
-        # with spaces, split, and count lowercase alphabetic words.
         cleaned = "".join(char.lower() if char.isalpha() else " " for char in content)
         word_counts.update(cleaned.split())
 
