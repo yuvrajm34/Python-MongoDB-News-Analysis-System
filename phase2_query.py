@@ -21,17 +21,19 @@ def build_main_menu(db):
 
 def main():
     
-    
+    # Make sure the command line arguments is correct
     if len(sys.argv) < 2:
         print("Usage: python phase2_query.py <mongo_port>")
         return
 
+    # Make sure the port number is an integer
     try:
         mongo_port = int(sys.argv[1])
     except ValueError:
         print("Port must be an integer value.")
         return
 
+    # Load db
     client = pymongo.MongoClient("localhost", mongo_port)
     db = client["291db"]
 
