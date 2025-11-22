@@ -15,34 +15,13 @@ def topSources(db):
         Sort be descending number of articles published.
         Perform window operations:
             - Sort by articles published again
-            - Output documents with an additional field, the cutoff value
-            which is assign based on the window of the first 5 documents
-        Re-filter the documents but now compare the number of articles published to the cut off value.
+            - Output documents with an additional field, the rank value
+        Re-filter the documents but now compare the number of articles published to the rank value.
             - Documents with a lesser number of articles published to the cut off value are the top 5 (including 
-            ties in the 5th position)
+            ties in the 5th position), this corresponds to a rank of less than or equal to 5.
         Project the correct fields.
         Resourt again just in case.
     """
-
-    # result = db.articles.aggregate([
-    #     {"$match" : {"published": {"$gte": "2015-01-01T00:00:00Z", "$lte": "2015-12-31T23:59:59Z"}}},
-    #     {"$group" : {"_id": "$source", "articles_published": {"$sum": 1}}},
-    #     {"$sort" : {"articles_published": -1}},
-    #     {"$setWindowFields" : {
-    #         "sortBy": {"articles_published": -1},
-    #         "output": {
-    #             "cutoff": {
-    #                 "$last": "$articles_published",
-    #                 "window": {"documents": [4,4]}
-    #             }
-    #         }
-    #     }},
-    #     {"$match": {"$expr": {"$gte": ["$articles_published", "$cutoff"]}}},
-    #     {"$project": {"_id": 0, "source": "$_id", "articles_published": 1}},
-    #     {"$sort": {"articles_published": -1}}
-    # ])
-
-
     result = db.articles.aggregate([
         {"$match" : {"published": {"$gte": "2015-01-01T00:00:00Z", "$lte": "2015-12-31T23:59:59Z"}}},
         {"$group" : {"_id": "$source", "articles_published": {"$sum": 1}}},
@@ -62,7 +41,5 @@ def topSources(db):
     final = []
     for entry in list(result):
         final.append({"source": entry["source"], "articles_published": entry["articles_published"]})
-    
-    # print(list(result))
 
     return final
