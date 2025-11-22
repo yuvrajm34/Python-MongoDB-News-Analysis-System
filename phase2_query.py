@@ -2,17 +2,20 @@ import sys
 import pymongo
 import frontend.screen as scr
 from frontend.common_words_screen import CommonWordsScreen
-
+from frontend.recent_articles_screen import RecentArticlesScreen
+from frontend.top_sources_screen import TopSourcesScreen
 
 def build_main_menu(db):
     main_menu = scr.MainMenuScreen()
     common_words_screen = CommonWordsScreen(db, main_menu)
+    top_sources_screen = TopSourcesScreen(db, main_menu)
+    recent_articles_screen = RecentArticlesScreen(db, main_menu)
 
     main_menu.set_options([
         scr.Screen.Option("See most common words", "1", common_words_screen),
         scr.Screen.Option("See article differences between news and blogs", "2", None),
-        scr.Screen.Option("See top 5 news sources in 2015", "3", None),
-        scr.Screen.Option("See 5 most recent articles by sources", "4", None),
+        scr.Screen.Option("See top 5 news sources in 2015", "3", top_sources_screen),
+        scr.Screen.Option("See 5 most recent articles by sources", "4", recent_articles_screen),
         scr.Screen.Option("Exit program", "q", None),
     ])
 
