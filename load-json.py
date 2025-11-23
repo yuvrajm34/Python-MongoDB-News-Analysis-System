@@ -37,14 +37,12 @@ def extractDocuments(filename):
             if batch:
                 yield batch
 
-def main():
+def main(filename, mongoPort):
     
     startTime = time.time()
     # Command line input allocation.
-    filename = sys.argv[1]
-    mongoPort = sys.argv[2]
 
-    try: mongoPort = int(sys.argv[2])
+    try: mongoPort = int(mongoPort)
     except: 
         print("Invalid port value. Port must be an integer value.")
         return
@@ -82,4 +80,9 @@ def main():
     print("===================================================================")
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 3:
+        raise Exception("Invalid arguments. Must be in the form 'python3 load-json.py <json> <port>'")
+    
+    filename = sys.argv[1]
+    mongoPort = sys.argv[2]
+    main(filename, mongoPort)
