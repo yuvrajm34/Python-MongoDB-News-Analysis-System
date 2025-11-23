@@ -43,6 +43,9 @@ class Screen:
             print_str += "\n[" + o.detectChar + "]: " + o.display
         return print_str
     
+    '''
+    Get the screen header string
+    '''
     def _get_header_str(self):
         pass
     
