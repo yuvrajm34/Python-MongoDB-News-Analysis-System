@@ -1,11 +1,8 @@
-from collections import Counter
-from typing import Dict, List
+def most_common_words_by_media_type(db, media_type):
+    """
+    Get the most common words for the given media type.
 
-
-def most_common_words_by_media_type(db, media_type: str) -> List[Dict[str, int]]:
-    """Return the most common words for the given media type.
-
-    Args:
+    Parameters:
         db: MongoDB database connection.
         media_type: Media type provided by the user (expects "news" or "blog").
 
@@ -15,44 +12,24 @@ def most_common_words_by_media_type(db, media_type: str) -> List[Dict[str, int]]
         at the fifth position.
     """
 
-    media_type_normalized = media_type.strip().lower()
-    if media_type_normalized not in {"news", "blog"}:
+    normalized = media_type.strip().lower()
+    if normalized not in ["news", "blog"]:
         raise ValueError("Media type must be 'news' or 'blog'.")
 
-    word_counts: Counter[str] = Counter()
+    words = db.articles.aggregate([
+        {"$match": {"media-type": {"$regex": f"^{normalized}$", "$options": "i"}}},
+        {"$project": {"_id": 0, "words": {"$regexFindAll": {"input": {"$toLower": {"$ifNull": ["$content", ""]}}, "regex": "[A-Za-z0-9_-]+"}}}},
+        {"$unwind": "$words"},
+        {"$group": {"_id": "$words.match", "count": {"$sum": 1}}},
+        {"$sort": {"count": -1, "_id": 1}},
+        {"$setWindowFields": {"sortBy": {"count": -1, "_id": 1}, "output": {"rank": {"$rank": {}}}}},
+        {"$match": {"rank": {"$lte": 5}}},
+        {"$project": {"_id": 0, "word": "$_id", "count": 1}},
+        {"$sort": {"count": -1, "word": 1}}
+    ])
 
-    cursor = db.articles.find(
-        {"media-type": {"$regex": f"^{media_type_normalized}$", "$options": "i"}},
-        {"content": 1},
-    )
+    final = []
+    for entry in list(words):
+        final.append({"word": entry["word"], "count": entry["count"]})
 
-    for doc in cursor:
-        content = doc.get("content", "")
-
-        cleaned = "".join(char.lower() if char.isalpha() else " " for char in content)
-        word_counts.update(cleaned.split())
-
-    if not word_counts:
-        return []
-
-    # Sort by count descending then alphabetically.
-    sorted_words = sorted(word_counts.items(), key=lambda item: (-item[1], item[0]))
-
-    results: List[Dict[str, int]] = []
-    cutoff = None
-
-    for idx, (word, count) in enumerate(sorted_words):
-        current = {"word": word, "count": count}
-
-        if idx < 5:
-            results.append(current)
-            if idx == 4:
-                cutoff = count
-            continue
-
-        if cutoff is not None and count == cutoff:
-            results.append(current)
-        else:
-            break
-
-    return results
+    return final
