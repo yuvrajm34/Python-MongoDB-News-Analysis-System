@@ -44,15 +44,45 @@ def recentArticlesPerSourceVerification(filename,source):
     for i in range(0,5 if len(sortedArticles) > 5 else len(sortedArticles)):
         print(sortedArticles[i]["title"] + " | " + sortedArticles[i]["published"])
     print("===================================================================\n")
+    
+def articleCountVerification(filename):
+    articles = []
+    with open(filename, 'r') as file:
+        for document in file:
+            
+            try: 
+                extracted_data = json.loads(document.strip())
+                articles.append(extracted_data)
+
+            except json.JSONDecodeError as e: print(f"ERROR: {e}")
+    
+    print("====================== TESTING ARTICLE COUNT ======================")
+    date = "d"
+    while date != "":
+        date = input("Enter date: ")
+        count_news = 0
+        count_blog = 0
+        for a in articles:
+            if date in a["published"]:
+                if a["media-type"].lower() == "news":
+                    count_news += 1
+                elif a["media-type"].lower() == "blog":
+                    count_blog += 1
+        print(f"News count: {count_news}, blog count: {count_blog}")
+                
+    print("===================================================================\n")
+    print(articles)
+    
 
 
 def main():
     filename = "chunk_1.json"
 
-    topSourcesVerification(filename)
-    recentArticlesPerSourceVerification(filename,"The Sydney News")
-    recentArticlesPerSourceVerification(filename,"Socio-Economics History Blog")
-    recentArticlesPerSourceVerification(filename,"Gossip Nigeria News.")
+    # topSourcesVerification(filename)
+    # recentArticlesPerSourceVerification(filename,"The Sydney News")
+    # recentArticlesPerSourceVerification(filename,"Socio-Economics History Blog")
+    # recentArticlesPerSourceVerification(filename,"Gossip Nigeria News.")
+    articleCountVerification(filename)
 
     
 
