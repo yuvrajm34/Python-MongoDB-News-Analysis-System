@@ -19,19 +19,24 @@ class RecentArticlesScreen(scr.Screen):
         print(self._get_header_str())
 
         invalid = ["{","}","[","]","|","(",")","+","*","-","?"]
-        flag = 0
+        # flag = 0
 
-        while True:
-            flag = 0
-            source = input("Input a source name or press Enter to return: ").strip()
+        # while True:
+        #     flag = 0
+        source = input("Input a source name or press Enter to return: ").strip()
 
-            for character in invalid:
-                if character in source: 
-                    print(f"Invalid Character: {character}")
-                    flag = 1
-                    break
-            if(not flag):
-                break
+        for character in invalid:
+            if character in source:
+                source = source.replace(character,f"\\{character}")
+
+        print("Modified: " + source)
+            # for character in invalid:
+            #     if character in source: 
+            #         print(f"Invalid Character: {character}")
+            #         flag = 1
+            #         break
+            # if(not flag):
+            #     break
 
         if source == "":
             self.next_screen = self.main_menu_screen
