@@ -1,35 +1,46 @@
 def most_common_words_by_media_type(db, media_type):
     """
-    Get the most common words for the given media type.
+    Compute the most common words for the specified media type.
 
     Parameters:
         db: MongoDB database connection.
-        media_type: Media type provided by the user (expects "news" or "blog").
+        media_type (str): Media type provided by the user (news/blog).
 
     Returns:
-        A list of dictionaries with keys "word" and "count", sorted by
-        descending frequency and then alphabetically. Includes any words tied
-        at the fifth position.
+        A list of dictionaries containing each word and its frequency,
+        sorted by descending frequency. Includes all ties at the fifth
+        position. Returns an empty list if no articles match.
+
     """
 
-    normalized = media_type.strip().lower()
-    if normalized not in ["news", "blog"]:
+    if media_type is None:
+        raise ValueError("Media type must be provided.")
+
+    chosen_media_type = media_type.strip().lower()
+    if chosen_media_type not in ("news", "blog"):
         raise ValueError("Media type must be 'news' or 'blog'.")
 
-    words = db.articles.aggregate([
-        {"$match": {"media-type": {"$regex": f"^{normalized}$", "$options": "i"}}},
-        {"$project": {"_id": 0, "words": {"$regexFindAll": {"input": {"$toLower": {"$ifNull": ["$content", ""]}}, "regex": "[A-Za-z0-9_-]+"}}}},
+    results = db.articles.aggregate([
+        {"$match": {"media-type": {"$regex": f"^{chosen_media_type}$", "$options": "i"}}},
+        {"$project": {
+            "words": {"$regexFindAll": {
+                "input": {"$toLower": {"$ifNull": ["$content", ""]}},
+                "regex": "[A-Za-z0-9_-]+"
+            }}
+        }},
         {"$unwind": "$words"},
         {"$group": {"_id": "$words.match", "count": {"$sum": 1}}},
-        {"$sort": {"count": -1, "_id": 1}},
-        {"$setWindowFields": {"sortBy": {"count": -1, "_id": 1}, "output": {"rank": {"$rank": {}}}}},
+        {"$setWindowFields": {
+            "sortBy": {"count": -1},
+            "output": {"rank": {"$rank": {}}}
+        }},
         {"$match": {"rank": {"$lte": 5}}},
         {"$project": {"_id": 0, "word": "$_id", "count": 1}},
-        {"$sort": {"count": -1, "word": 1}}
+        {"$sort": {"count": -1}}
     ])
 
     final = []
-    for entry in list(words):
+    for entry in list(results):
         final.append({"word": entry["word"], "count": entry["count"]})
 
     return final
