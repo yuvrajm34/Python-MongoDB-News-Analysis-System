@@ -124,14 +124,16 @@ def articleCountVerification(filename):
 
 def main():
     filename = "chunk_1.json"
-    media_type = "news"
+    media_type1 = "news"
+    media_type2 = "blog"
 
     # topSourcesVerification(filename)
     # recentArticlesPerSourceVerification(filename,"The Sydney News")
     # recentArticlesPerSourceVerification(filename,"Socio-Economics History Blog")
     # recentArticlesPerSourceVerification(filename,"Gossip Nigeria News.")
     # articleCountVerification(filename)
-    commonWordsVerification(filename, media_type)
+    commonWordsVerification(filename, media_type1)
+    commonWordsVerification(filename, media_type2)
 
     
 

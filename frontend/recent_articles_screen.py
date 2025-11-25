@@ -17,7 +17,21 @@ class RecentArticlesScreen(scr.Screen):
 
     def user_actions(self):
         print(self._get_header_str())
-        source = input("Input a source name or press Enter to return: ").strip()
+
+        invalid = ["{","}","[","]","|","(",")","+","*","-","?"]
+        flag = 0
+
+        while True:
+            flag = 0
+            source = input("Input a source name or press Enter to return: ").strip()
+
+            for character in invalid:
+                if character in source: 
+                    print(f"Invalid Character: {character}")
+                    flag = 1
+                    break
+            if(not flag):
+                break
 
         if source == "":
             self.next_screen = self.main_menu_screen
