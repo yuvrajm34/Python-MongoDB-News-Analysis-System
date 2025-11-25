@@ -1,4 +1,5 @@
 import json
+import re
 
 def topSourcesVerification(filename):
     
@@ -25,16 +26,10 @@ def topSourcesVerification(filename):
     
 def commonWordsVerification(filename, media_type):
 
-    """
-    Display the most common words for a given media type with tie handling.
-
-    Args:
-        filename: Path to the JSON file containing article data.
-        media_type: Media type to filter by (e.g., "news" or "blog").
-    """
-
     word_count = {}
-    normalized_media_type = media_type.strip().lower()
+    chosen_media_type = media_type.lower()
+
+    pattern = re.compile(r"[A-Za-z0-9_-]+")
 
     with open(filename, 'r') as file:
         for document in file:
@@ -42,23 +37,11 @@ def commonWordsVerification(filename, media_type):
             try:
                 extracted_data = json.loads(document.strip())
 
-                if extracted_data["media-type"].strip().lower() != normalized_media_type:
+                if extracted_data.get('media-type', '').lower() != chosen_media_type:
                     continue
 
-                content = extracted_data.get("content", "")
-                words = []
-                current = []
-
-                for char in content:
-                    if char.isalnum() or char in {"_", "-"}:
-                        current.append(char.lower())
-                    else:
-                        if current:
-                            words.append("".join(current))
-                            current = []
-
-                if current:
-                    words.append("".join(current))
+                content = extracted_data.get('content', '')
+                words = pattern.findall(content.lower())
 
                 for word in words:
                     if word in word_count.keys():
@@ -69,20 +52,22 @@ def commonWordsVerification(filename, media_type):
             except json.JSONDecodeError as e:
                 print(f"ERROR: {e}")
 
-    if len(word_count.keys()) == 0:
-        print(f"No words found for media type '{media_type}'.")
-        return
+    sorted_words = sorted(word_count.items(), key=lambda item: item[1], reverse=True)
 
-    sorted_words = sorted(word_count.items(), key=lambda item: (-item[1], item[0]))
-    fifth_count = sorted_words[4][1] if len(sorted_words) >= 5 else sorted_words[-1][1]
-    top_words = [item for item in sorted_words if item[1] >= fifth_count]
+    if len(sorted_words) > 5:
+        fifth_count = sorted_words[4][1]
+        sorted_words = [item for item in sorted_words if item[1] >= fifth_count]
 
-    print("======================== TOP COMMON WORDS =========================")
-    print(f"Media Type: {media_type}\n")
-    for word, count in top_words:
+    print("=========================== TOP WORDS =============================")
+    print(f"MEDIA TYPE: {media_type}\n")
+
+    for word, count in sorted_words:
         print(f"{word}: {count}")
-    print("===================================================================\n")
 
+    if len(sorted_words) == 0:
+        print("No articles found for that media type.")
+
+    print("===================================================================\n")
 
 
 
