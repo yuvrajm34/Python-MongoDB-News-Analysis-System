@@ -1,6 +1,4 @@
 import json
-import re
-
 def topSourcesVerification(filename):
     
     source_count = {}
@@ -26,11 +24,28 @@ def topSourcesVerification(filename):
     
 def commonWordsVerification(filename, media_type):
 
+    def extract_words(text):
+        words = []
+        current_word = []
+
+        def is_word_char(char):
+            return char.isascii() and (char.isalnum() or char in "-_")
+
+        for char in text:
+            if is_word_char(char):
+                current_word.append(char.lower())
+            elif current_word:
+                words.append("".join(current_word))
+                current_word = []
+
+        if current_word:
+            words.append("".join(current_word))
+
+        return words
+
     word_count = {}
     chosen_media_type = media_type.lower()
-
-    pattern = re.compile(r"[A-Za-z0-9_-]+")
-
+    
     with open(filename, 'r') as file:
         for document in file:
 
@@ -41,7 +56,7 @@ def commonWordsVerification(filename, media_type):
                     continue
 
                 content = extracted_data.get('content', '')
-                words = pattern.findall(content.lower())
+                words = extract_words(content)
 
                 for word in words:
                     if word in word_count.keys():
