@@ -59,15 +59,15 @@ class ArticleCountScreen(scr.Screen):
         news_total = data["news_count"]
         blog_total = data["blog_count"]
         if news_total == 0 and blog_total == 0:
-            print(f"{data["message"]}")
+            print(f"{data['message']}")
         else:
             print(f"Number of news articles: {news_total}")
             print(f"Number of blog articles: {blog_total}")
-            if data["leading_type"] == "news":
-                print(f"There are {data["difference"]} more news articles than blog articles.")
-            elif data["leading_type"] == "blog":
-                print(f"There are {data["difference"]} more blog articles than news articles.")
-            elif data["leading_type"] == "tie":
+            if data['leading_type'] == "news":
+                print(f"There are {data['difference']} more news articles than blog articles.")
+            elif data['leading_type'] == "blog":
+                print(f"There are {data['difference']} more blog articles than news articles.")
+            elif data['leading_type'] == "tie":
                 print("There are an equal amount of news and blog articles.")
         
         input("\nPress Enter to go to main menu.")
